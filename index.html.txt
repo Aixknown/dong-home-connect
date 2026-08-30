@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FFD700">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>家园沟通站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #FFF8E1;
+            color: #5D4037;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            padding-bottom: 70px;
+        }
+        .header {
+            background: #FFD700;
+            padding: 20px 16px 14px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #5D4037;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border-radius: 0 0 20px 20px;
+        }
+        .page {
+            display: none;
+            padding: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .page.active {
+            display: block;
+        }
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 12px rgba(93, 64, 55, 0.07);
+        }
+        .card h3 {
+            font-size: 17px;
+            margin-bottom: 12px;
+            color: #5D4037;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #795548;
+            display: block;
+            margin-top: 8px;
+        }
+        input,
+        select,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 2px solid #FFE082;
+            border-radius: 14px;
+            font-size: 15px;
+            background: #FFFDF5;
+            margin: 4px 0 10px;
+            font-family: inherit;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FFD700;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 16px;
+            background: #FFD700;
+            color: #5D4037;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-top: 4px;
+        }
+        .btn:active {
+            transform: scale(0.97);
+            background: #F9C800;
+        }
+        .btn-outline {
+            background: #FFF8E1;
+            border: 2px solid #FFD700;
+        }
+        .record-item {
+            background: #FFFDF5;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid #FFD700;
+        }
+        .record-item .name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .record-item .meta {
+            color: #A1887F;
+            font-size: 13px;
+            margin: 4px 0;
+        }
+        .record-item .text {
+            font-size: 15px;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+        .tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            background: #fff;
+            border-top: 1px solid #F5E6D3;
+            padding: 6px 0 env(safe-area-inset-bottom, 8px);
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
+            z-index: 20;
+        }
+        .tabbar button {
+            flex: 1;
+            background: none;
+            border: none;
+            border-radius: 0;
+            font-size: 13px;
+            color: #A1887F;
+            padding: 8px 0 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .tabbar button .icon {
+            font-size: 22px;
+        }
+        .tabbar button.active {
+            color: #FF8F00;
+            font-weight: 600;
+        }
+        .tabbar button.active .icon {
+            transform: scale(1.05);
+        }
+        .badge {
+            background: #FFD700;
+            color: #5D4037;
+            border-radius: 30px;
+            padding: 2px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 6px;
+        }
+        .empty-tip {
+            color: #BCAAA4;
+            text-align: center;
+            padding: 30px 0;
+            font-size: 14px;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .row .btn {
+            flex: 1;
+        }
+        .kid-tag {
+            display: inline-block;
+            background: #FFF3E0;
+            padding: 4px 14px;
+            border-radius: 30px;
+            margin: 4px 6px 4px 0;
+            font-size: 14px;
+        }
+        .report-box {
+            background: #FFFDF5;
+            border-radius: 14px;
+            padding: 14px;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.8;
+            min-height: 160px;
+            border: 2px dashed #FFE082;
+            margin: 8px 0;
+        }
+        .count-badge {
+            background: #FF8F00;
+            color: #fff;
+            border-radius: 30px;
+            padding: 0 10px;
+            font-size: 12px;
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">🏠 家园沟通站</div>
+
+    <!-- ===== 记录页 ===== -->
+    <div id="page-record" class="page active">
+        <div class="card">
+            <h3>📝 新记录</h3>
+            <label>👶 选择孩子</label>
+            <select id="r-child"><option value="">（请先添加孩子）</option></select>
+
+            <label>🧩 区域</label>
+            <select id="r-area">
+                <option>建构区</option><option>美工区</option><option>角色区</option>
+                <option>益智区</option><option>阅读区</option><option>科学区</option>
+            </select>
+
+            <label>💬 孩子说了什么 / 做了什么</label>
+            <textarea id="r-text" rows="3" placeholder="例如：我在建构区搭了一个大城堡…"></textarea>
+
+            <button class="btn" onclick="saveRecord()">✅ 保存记录</button>
+        </div>
+
+        <div class="card">
+            <h3>📋 今日记录 <span class="badge" id="today-count">0</span></h3>
+            <div id="record-list"><div class="empty-tip">今天还没有记录 📭</div></div>
+        </div>
+    </div>
+
+    <!-- ===== 周报页 ===== -->
+    <div id="page-report" class="page">
+        <div class="card">
+            <h3>📊 生成周报</h3>
+            <label>👶 选择孩子</label>
+            <select id="w-child"><option value="">（请先添加孩子）</option></select>
+            <button class="btn" onclick="genReport()">✨ 生成周报</button>
+            <div class="report-box" id="w-out">周报会显示在这里…</div>
+            <button class="btn btn-outline" onclick="copyReport()">📋 复制周报</button>
+        </div>
+    </div>
+
+    <!-- ===== 孩子管理页 ===== -->
+    <div id="page-kids" class="page">
+        <div class="card">
+            <h3>👶 添加孩子</h3>
+            <input id="k-name" placeholder="输入孩子名字，如：糖糖">
+            <button class="btn" onclick="addChild()">➕ 添加</button>
+        </div>
+        <div class="card">
+            <h3>📋 孩子列表 <span class="badge" id="kid-count">0</span></h3>
+            <div id="kid-list"><div class="empty-tip">还没有孩子，添加一个吧 🌱</div></div>
+        </div>
+    </div>
+
+    <!-- ===== 底部导航 ===== -->
+    <div class="tabbar">
+        <button class="active" onclick="switchTab('record', this)">
+            <span class="icon">📝</span> 记录
+        </button>
+        <button onclick="switchTab('report', this)">
+            <span class="icon">📊</span> 周报
+        </button>
+        <button onclick="switchTab('kids', this)">
+            <span class="icon">👶</span> 孩子
+        </button>
+    </div>
+
+    <script>
+        // ============ 数据层（存 localStorage） ============
+        const STORE_KEY = 'jiayuan-data';
+
+        function load() {
+            try {
+                const raw = localStorage.getItem(STORE_KEY);
+                const data = JSON.parse(raw);
+                if (data && typeof data === 'object') return data;
+                return { children: [], records: [] };
+            } catch (e) {
+                return { children: [], records: [] };
+            }
+        }
+
+        function save(db) {
+            localStorage.setItem(STORE_KEY, JSON.stringify(db));
+        }
+
+        // ============ 孩子管理 ============
+        function addChild() {
+            const name = document.getElementById('k-name').value.trim();
+            if (!name) return alert('请输入孩子名字 ✍️');
+            const db = load();
+            db.children.push({
+                id: Date.now().toString(),
+                name: name,
+                createdAt: new Date().toISOString()
+            });
+            save(db);
+            document.getElementById('k-name').value = '';
+            renderAll();
+            alert('✅ 已添加 ' + name);
+        }
+
+        function deleteChild(id) {
+            if (!confirm('确定要删除这个孩子吗？')) return;
+            const db = load();
+            db.children = db.children.filter(c => c.id !== id);
+            save(db);
+            renderAll();
+        }
+
+        // ============ 保存记录 ============
+        function saveRecord() {
+            const childSel = document.getElementById('r-child');
+            const childId = childSel.value;
+            if (!childId) return alert('请先选择孩子 👶');
+            const text = document.getElementById('r-text').value.trim();
+            if (!text) return alert('请写点内容吧 ✍️');
+
+            const db = load();
+            db.records.push({
+                id: Date.now().toString(),
+                childId: childId,
+                childName: childSel.options[childSel.selectedIndex].text,
+                area: document.getElementById('r-area').value,
+                text: text,
+                date: new Date().toISOString().slice(0, 10)
+            });
+            save(db);
+            document.getElementById('r-text').value = '';
+            renderAll();
+            alert('🎉 记录已保存！');
+        }
+
+        function deleteRecord(id) {
+            if (!confirm('确定删除这条记录吗？')) return;
+            const db = load();
+            db.records = db.records.filter(r => r.id !== id);
+            save(db);
+            renderAll();
+        }
+
+        // ============ 周报生成 ============
+        function genReport() {
+            const childSel = document.getElementById('w-child');
+            const childId = childSel.value;
+            if (!childId) return alert('请先选择孩子 👶');
+
+            const db = load();
+            const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+            const records = db.records.filter(r => r.childId === childId && r.date >= weekAgo);
+
+            if (records.length === 0) {
+                document.getElementById('w-out').textContent = '这个孩子最近7天还没有记录 📭';
+                return;
+            }
+
+            const childName = childSel.options[childSel.selectedIndex].text;
+
+            // 按区域分组
+            const byArea = {};
+            records.forEach(r => {
+                if (!byArea[r.area]) byArea[r.area] = [];
+                byArea[r.area].push(r);
+            });
+
+            const areaLines = Object.entries(byArea)
+                .sort((a, b) => b[1].length - a[1].length)
+                .map(([area, rs]) => {
+                    const last = rs[rs.length - 1];
+                    const quote = last.text.length > 30 ? last.text.slice(0, 30) + '…' : last.text;
+                    return `【${area}】${rs.length}次 ｜ 「${quote}」`;
+                });
+
+            const today = new Date().toISOString().slice(0, 10);
+            const report = `🌟 ${childName} 本周成长周报
+        📅 ${weekAgo} ~ ${today}
+
+        📊 本周共记录 ${records.length} 个精彩瞬间
+
+        ${areaLines.join('\n')}
+
+        💬 老师的话：
+        ________________________________
+
+        🌱 家园共育，一起成长！`;
+
+            document.getElementById('w-out').textContent = report;
+        }
+
+        function copyReport() {
+            const text = document.getElementById('w-out').textContent;
+            if (!text || text === '周报会显示在这里…') return alert('请先生成周报 📊');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => alert('✅ 已复制到剪贴板！'));
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                alert('✅ 已复制！');
+            }
+        }
+
+        // ============ 渲染所有 ============
+        function renderAll() {
+            const db = load();
+
+            // 填充下拉框
+            const opts = db.children.map(c =>
+                `<option value="${c.id}">${c.name}</option>`
+            ).join('');
+
+            const rChild = document.getElementById('r-child');
+            rChild.innerHTML = opts || '<option value="">（请先添加孩子）</option>';
+
+            const wChild = document.getElementById('w-child');
+            wChild.innerHTML = opts || '<option value="">（请先添加孩子）</option>';
+
+            // 今日记录
+            const today = new Date().toISOString().slice(0, 10);
+            const todayRecords = db.records.filter(r => r.date === today);
+            document.getElementById('today-count').textContent = todayRecords.length;
+
+            if (todayRecords.length === 0) {
+                document.getElementById('record-list').innerHTML = '<div class="empty-tip">今天还没有记录 📭</div>';
+            } else {
+                document.getElementById('record-list').innerHTML = todayRecords.map(r =>
+                    `<div class="record-item">
+                    <div class="name">${r.childName} <span style="color:#A1887F;font-weight:normal;">· ${r.area}</span></div>
+                    <div class="meta">${r.date}</div>
+                    <div class="text">${r.text}</div>
+                    <button onclick="deleteRecord('${r.id}')" style="background:none;border:none;color:#EF9A9A;font-size:13px;padding:4px 0;margin-top:4px;cursor:pointer;">🗑 删除</button>
+                </div>`
+                ).join('');
+            }
+
+            // 孩子列表
+            document.getElementById('kid-count').textContent = db.children.length;
+            if (db.children.length === 0) {
+                document.getElementById('kid-list').innerHTML = '<div class="empty-tip">还没有孩子，添加一个吧 🌱</div>';
+            } else {
+                document.getElementById('kid-list').innerHTML = db.children.map(c =>
+                    `<span class="kid-tag">${c.name} <button onclick="deleteChild('${c.id}')" style="background:none;border:none;color:#EF9A9A;font-size:14px;cursor:pointer;padding:0 4px;">×</button></span>`
+                ).join('');
+            }
+        }
+
+        // ============ Tab切换 ============
+        function switchTab(name, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.querySelectorAll('.tabbar button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAll();
+        }
+
+        // ============ PWA注册 ============
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        // 页面加载渲染
+        renderAll();
+    </script>
+
+</body>
+</html>
